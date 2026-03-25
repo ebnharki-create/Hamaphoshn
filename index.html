@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HARKI PHONE - RGB CLOCK POS</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root { --bg: #000; --card: #0a0a0a; --gold: #d4af37; }
+        body { background: var(--bg); color: white; font-family: sans-serif; padding: 10px; margin: 0; display: flex; flex-direction: column; align-items: center; }
+
+        /* لیدی بۆ چوارچێوەکان */
+        .led-box {
+            position: relative; padding: 3px; border-radius: 20px;
+            background: linear-gradient(90deg, #ff0000, #ffea00, #00ff00, #00ffff, #0026ff, #ff00ff, #ff0000);
+            background-size: 400% 400%;
+            animation: move-led 4s linear infinite;
+            margin-bottom: 15px; width: 100%; max-width: 450px;
+        }
+        @keyframes move-led { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+
+        .inner-content { background: var(--card); border-radius: 17px; padding: 15px; text-align: center; }
+
+        /* لیدی بۆ ناو و ژمارەکانی کاتژمێرەکە */
+        .rgb-text {
+            font-size: 36px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            background: linear-gradient(to right, #ff0000, #ffea00, #00ff00, #00ffff, #0026ff, #ff00ff, #ff0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 400% 400%;
+            animation: move-led 3s linear infinite; /* لێرەدا ڕەنگی ژمارەکان خۆیان دەجوڵێن */
+            display: block;
+            margin-top: 5px;
+        }
+
+        h1 { margin: 0; font-size: 28px; color: #fff; letter-spacing: 2px; }
+
+        .section-title { color: var(--gold); font-size: 15px; margin-bottom: 12px; font-weight: bold; border-bottom: 1px solid #222; padding-bottom: 5px; text-align: right; }
+        select, input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #333; background: #000; color: white; text-align: right; box-sizing: border-box; font-size: 15px; }
+        button { width: 100%; padding: 14px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; margin-top: 5px; transition: 0.2s; font-size: 15px; }
+        .btn-gold { background: var(--gold); color: black; }
+        .btn-purple { background: #8e44ad; color: white; }
+        .btn-green { background: #1db954; color: white; }
+        .btn-red { background: transparent; border: 1px solid #ff4444; color: #ff4444; }
+        .item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #1a1a1a; font-size: 14px; align-items: center; }
+        .del { color: #ff4444; cursor: pointer; font-size: 20px; padding: 0 10px; }
+        .total { color: #00ff00; font-size: 22px; font-weight: bold; text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="led-box">
+        <div class="inner-content">
+            <h1>HARKI PHONE</h1>
+            <div id="clock" class="rgb-text">00:00:00</div>
+        </div>
+    </div>
+
+    <div class="led-box">
+        <div class="inner-content">
+            <div class="section-title">🛠️ چاککردنەوە و ئیکسسوارات</div>
+            <select id="s-name">
+                <option>چاککردنی شاشە</option>
+                <option>گۆڕینی پاتری</option>
+                <option>شەحن و کێبڵ</option>
+                <option>درع (جام)</option>
+                <option>بەرگی مۆبایل</option>
+            </select>
+            <input type="number" id="s-price" placeholder="نرخ بە دینار">
+            <button class="btn-gold" onclick="addItem('s')">تۆمارکردن ✅</button>
+            <div id="s-list" style="margin-top:10px; text-align:right;"></div>
+            <div id="s-total" class="total">0 IQD</div>
+        </div>
+    </div>
+
+    <div class="led-box">
+        <div class="inner-content">
+            <div class="section-title">💳 کارتەکان و یووسی</div>
+            <select id="c-name">
+                <option>کارتی ئاسیا</option>
+                <option>کارتی کۆڕەک</option>
+                <option>Fastlink</option>
+                <option>UC PUBG</option>
+            </select>
+            <input type="number" id="c-price" placeholder="نرخ">
+            <button class="btn-purple" onclick="addItem('c')">زیادکردن 💳</button>
+            <div id="c-list" style="margin-top:10px; text-align:right;"></div>
+            <div id="c-total" class="total">0 IQD</div>
+        </div>
+    </div>
+
+    <div class="led-box">
+        <div class="inner-content">
+            <div class="section-title" style="color:#ff4444;">🚩 قەرزارەکان</div>
+            <input type="text" id="d-name" placeholder="ناوی قەرزدار">
+            <input type="number" id="d-price" placeholder="بڕی قەرز">
+            <button class="btn-red" onclick="addItem('d')">تۆمارکردن ⚠️</button>
+            <div id="d-list" style="margin-top:10px; text-align:right;"></div>
+            <div id="d-total" class="total" style="color:#ff4444;">0 IQD</div>
+        </div>
+    </div>
+
+    <div style="width: 100%; max-width: 450px; margin-bottom: 30px;">
+        <button class="btn-green" style="font-size: 18px;" onclick="generatePDF()">داگرتنی PDF 📄</button>
+        <button onclick="clearAll()" style="background:none; color:#555; border:none; cursor:pointer; width:100%; margin-top:10px;">سفرکردنەوە 🗑️</button>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').innerText = `${h}:${m}:${s}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        const keys = { s: 'h_s', c: 'h_c', d: 'h_d' };
+
+        function addItem(t) {
+            let n, p, k;
+            if(t==='s'){ n=document.getElementById('s-name').value; p=document.getElementById('s-price').value; k=keys.s; }
+            else if(t==='c'){ n=document.getElementById('c-name').value; p=document.getElementById('c-price').value; k=keys.c; }
+            else if(t==='d'){ n=document.getElementById('d-name').value; p=document.getElementById('d-price').value; k=keys.d; }
+
+            if(!p) return;
+            let d = JSON.parse(localStorage.getItem(k) || "[]");
+            d.push({ n, p: parseInt(p), t: new Date().toLocaleTimeString() });
+            localStorage.setItem(k, JSON.stringify(d));
+            document.querySelectorAll('input').forEach(i => i.value = "");
+            render();
+        }
+
+        function render() {
+            ['s','c','d'].forEach(t => {
+                let d = JSON.parse(localStorage.getItem(keys[t]) || "[]");
+                let l = document.getElementById(t+'-list');
+                let totD = document.getElementById(t+'-total');
+                let tot = 0; l.innerHTML = "";
+                d.forEach((item, i) => {
+                    tot += item.p;
+                    l.innerHTML += `<div class="item"><span class="del" onclick="del('${t}',${i})">🗑️</span><span>${item.p.toLocaleString()}</span><span>${item.n}</span></div>`;
+                });
+                totD.innerText = tot.toLocaleString() + " IQD";
+            });
+        }
+
+        function del(t, i) {
+            let d = JSON.parse(localStorage.getItem(keys[t]));
+            d.splice(i, 1);
+            localStorage.setItem(keys[t], JSON.stringify(d));
+            render();
+        }
+
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text("HARKI PHONE REPORT", 10, 10);
+            let y = 20;
+            ['s','c','d'].forEach(t => {
+                let d = JSON.parse(localStorage.getItem(keys[t]) || "[]");
+                d.forEach(item => { doc.text(`${item.n} : ${item.p.toLocaleString()} IQD`, 10, y); y += 10; });
+            });
+            doc.save("Report.pdf");
+        }
+
+        function clearAll() { if(confirm("پاک بکرێتەوە؟")) { Object.values(keys).forEach(k => localStorage.removeItem(k)); render(); } }
+        window.onload = render;
+    </script>
+</body>
+</html>
